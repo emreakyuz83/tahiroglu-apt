@@ -881,7 +881,7 @@ async function tumVerileriYukle() {
       sbFetch('/rest/v1/TB_GIDER?select=*&order=Tarih.desc,GiderID.desc')
     ]);
 
-    if (ayar && ayar.length > 0) cacheAyar = ayar;
+    if (ayar && ayar.length > 0) cacheAyar = ayar[0];
     cacheDaireler = (daireler || []).sort((a, b) => Number(a.DaireNo) - Number(b.DaireNo));
     cacheSakinler = sakinler || [];
     cacheDaireSakin = daireSakin || [];
@@ -1238,10 +1238,10 @@ async function daireleriTopluKaydet() {
             headers: { "Prefer": "return=representation" },
             body: JSON.stringify({ AdSoyad: ad || `Daire ${daireId} Sakini`, Eposta: eposta, Telefon: tel, Plaka: plaka, AktifMi: true })
           });
-          if (yeniSakin && yeniSakin) {
+          if (yeniSakin && yeniSakin[0]) {
             await sbFetch('/rest/v1/TB_DAIRE_SAKIN', {
               method: 'POST',
-              body: JSON.stringify({ DaireID: daireId, SakinID: yeniSakin.SakinID, MalikMi: malikMi, AktifMi: true })
+              body: JSON.stringify({ DaireID: daireId, SakinID: yeniSakin[0].SakinID, MalikMi: malikMi, AktifMi: true })
             });
           }
         }
@@ -1307,7 +1307,7 @@ function excelNumParse(val) {
 
 function excelDogalgazYukle() {
   const fileInput = document.getElementById("dg-excel-file");
-  const file = fileInput.files;
+  const file = fileInput.files[0];
   if (!file) {
     toast("Lütfen önce bir Excel dosyası (.xlsx veya .xls) seçin.");
     return;
@@ -1318,7 +1318,7 @@ function excelDogalgazYukle() {
     try {
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: "array" });
-      const firstSheet = workbook.Sheets[workbook.SheetNames];
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
 
       hesaplananDogalgazExcel = [];

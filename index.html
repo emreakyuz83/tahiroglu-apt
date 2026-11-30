@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tahiroğlu Apt. - Bulut Apartman Yönetim Sistemi</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <style>
   :root {
     --primary: #1e3a8a;
@@ -23,7 +24,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
   
-  /* Auth Screen */
   #auth-screen {
     min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
     background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
@@ -35,7 +35,6 @@
   .auth-box h1 { font-size: 20px; color: var(--primary); margin-bottom: 6px; text-align: center; }
   .auth-box p { color: var(--muted); font-size: 13px; text-align: center; margin-bottom: 20px; }
 
-  /* Topbar & Navigation */
   header {
     background: var(--primary); color: #fff; padding: 12px 20px;
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
@@ -72,6 +71,7 @@
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
   .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
   .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 
   .form-group { margin-bottom: 12px; }
   .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
@@ -84,12 +84,14 @@
   .btn {
     padding: 9px 16px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600;
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    white-space: nowrap;
   }
   .btn-primary { background: var(--primary-light); color: #fff; }
   .btn-primary:hover { background: var(--primary); }
   .btn-success { background: var(--success); color: #fff; }
   .btn-success:hover { opacity: 0.9; }
   .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { opacity: 0.9; }
   .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
   .btn-outline:hover { background: var(--bg); }
   .btn-sm { padding: 5px 10px; font-size: 12px; }
@@ -97,16 +99,22 @@
   .stat-box {
     padding: 16px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc;
   }
-  .stat-box .label { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .stat-box .value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .stat-box .label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .stat-box .value { font-size: 19px; font-weight: 700; margin-top: 4px; }
   .val-green { color: var(--success); }
   .val-red { color: var(--danger); }
   .val-blue { color: var(--primary); }
   .val-warn { color: var(--warn); }
 
+  .excel-box {
+    background: #eff6ff; border: 1px dashed #3b82f6; border-radius: 8px;
+    padding: 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 12px;
+  }
+
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
   th { background: #f8fafc; font-weight: 700; color: var(--muted); white-space: nowrap; }
   tr:hover td { background: #f8fafc; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -133,7 +141,6 @@
 </head>
 <body>
 
-<!-- LOGIN SCREEN -->
 <div id="auth-screen">
   <div class="auth-box">
     <h1>Tahiroğlu Apartmanı</h1>
@@ -153,7 +160,6 @@
   </div>
 </div>
 
-<!-- MAIN APP -->
 <div id="app-screen" style="display:none;">
   <header>
     <h1>🏢 Tahiroğlu Apt. Yönetim Sistemi</h1>
@@ -163,9 +169,8 @@
       <button class="btn btn-danger btn-sm" onclick="cikisYap()">Çıkış</button>
     </div>
   </header>
-
   <nav>
-    <button class="active" onclick="sekmeAc('tab-ayar', this)">1. Ayarlar & Daire/Sakin</button>
+    <button class="active" onclick="sekmeAc('tab-ayar', this)">1. Ayarlar & Devir Kasa</button>
     <button onclick="sekmeAc('tab-tahakkuk', this)">2. Toplu Aidat & Ek Ödeme</button>
     <button onclick="sekmeAc('tab-dogalgaz', this)">3. Merkezi Doğalgaz Dağıtım</button>
     <button onclick="sekmeAc('tab-tahsilat', this)">4. Tahsilat & Borç Kapatma</button>
@@ -174,7 +179,6 @@
   </nav>
 
   <main>
-    <!-- TAB 1: AYARLAR & DAİRE/SAKİN -->
     <section id="tab-ayar" class="tab-panel active">
       <div class="card">
         <div class="card-header">
@@ -197,6 +201,30 @@
           <div class="form-group">
             <label>Aidat Muafiyetli Yönetici Dairesi</label>
             <select id="cfg-yonetici"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-left: 4px solid var(--success);">
+        <div class="card-header">
+          <h2>💰 Açılış / Devir Kasa Bakiyesi (Temmuz 2026 Öncesi Kasadaki Tutar)</h2>
+          <button class="btn btn-success btn-sm" onclick="devirKasaKaydet()">Devir Kasasını Kaydet</button>
+        </div>
+        <p style="color:var(--muted); font-size:13px; margin-bottom:12px;">
+          Sisteme başlamadan önce (Temmuz 2026 öncesi) apartman kasasında devreden hazır nakit/banka bakiyesini buraya girin. Bu tutar doğrudan <strong>Net Kasa Bakiyesi</strong>ne eklenir.
+        </p>
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Devir Tarihi</label>
+            <input type="date" id="devir-tarih" value="2026-06-30">
+          </div>
+          <div class="form-group">
+            <label>Devreden Kasa Tutarı (₺)</label>
+            <input type="number" step="0.01" id="devir-tutar" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label>Açıklama</label>
+            <input type="text" id="devir-aciklama" value="Temmuz 2026 Öncesi Devir Kasa Bakiyesi">
           </div>
         </div>
       </div>
@@ -228,7 +256,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: TOPLU TAHAKKUK -->
     <section id="tab-tahakkuk" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -259,12 +286,25 @@
       </div>
     </section>
 
-    <!-- TAB 3: MERKEZİ DOĞALGAZ DAĞITIM -->
     <section id="tab-dogalgaz" class="tab-panel">
       <div class="card">
         <div class="card-header">
-          <h2>Merkezi Sistem Doğalgaz Paylaşım & Tahakkuk (%30 Ortak + %70 Kullanım + Okuma)</h2>
+          <h2>Merkezi Sistem Doğalgaz Paylaşım & Tahakkuk</h2>
         </div>
+
+        <div class="excel-box">
+          <div>
+            <strong style="color:var(--primary); font-size:14px;">📊 Excel İcmal Dosyasından Otomatik Aktar (.xlsx / .xls)</strong>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+              Firma tarafından gönderilen İcmal Excel dosyasını seçin; endeksler ve genel toplam tutarlar tabloya otomatik aktarılır.
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="file" id="dg-excel-file" accept=".xlsx,.xls,.csv" style="width:auto; background:#fff; padding:6px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="excelDogalgazYukle()">Excel'i Tabloya Aktar</button>
+          </div>
+        </div>
+
         <div class="grid-4">
           <div class="form-group">
             <label>Dönem (YYYY-AA)</label>
@@ -275,11 +315,11 @@
             <input type="date" id="dg-vade">
           </div>
           <div class="form-group">
-            <label>Gelen İGDAŞ Fatura Toplamı (₺)</label>
-            <input type="number" step="0.01" id="dg-fatura" placeholder="30778.00">
+            <label>Gelen İGDAŞ Fatura Toplamı (₺) <small>(Manuel hesap için)</small></label>
+            <input type="number" step="0.01" id="dg-fatura" placeholder="8754.00">
           </div>
           <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
-            <button class="btn btn-outline" onclick="dogalgazHesapla()">1. Payları Hesapla</button>
+            <button class="btn btn-outline" onclick="dogalgazHesapla()">1. Manuel Hesapla</button>
             <button class="btn btn-success" onclick="dogalgazBorclandir()">2. Borçlandır</button>
           </div>
         </div>
@@ -305,24 +345,23 @@
         </div>
       </div>
     </section>
-
-    <!-- TAB 4: TAHSİLAT & FIFO BORÇ KAPATMA -->
     <section id="tab-tahsilat" class="tab-panel">
       <div class="card">
         <div class="card-header">
-          <h2>Daire Tahsilat Girişi (En Eski Borçtan Otomatik Düşüm)</h2>
+          <h2>Daire Tahsilat & Borç Kapatma</h2>
         </div>
+
         <div class="grid-3">
           <div class="form-group">
             <label>Daire Seçiniz</label>
             <select id="tah-daire" onchange="daireAcikBorclariGoster()"></select>
           </div>
           <div class="form-group">
-            <label>Ödeme Tarihi</label>
+            <label>Toplu Tahsilat Tarihi</label>
             <input type="date" id="tah-tarih">
           </div>
           <div class="form-group">
-            <label>Tahsil Edilen Tutar (₺)</label>
+            <label>Parçalı / Toplu Tahsilat Tutarı (₺)</label>
             <input type="number" step="0.01" id="tah-tutar" placeholder="0.00">
           </div>
           <div class="form-group">
@@ -337,11 +376,13 @@
             <input type="text" id="tah-aciklama" placeholder="Örn: Kasım aidat havalesi">
           </div>
           <div class="form-group" style="display:flex; align-items:flex-end;">
-            <button class="btn btn-success" style="width:100%;" onclick="tahsilatKaydet()">Ödemeyi Kaydet ve Borçtan Düş</button>
+            <button class="btn btn-primary" style="width:100%;" onclick="tahsilatKaydet()">Toplu Tutarı Eski Borçtan Düş</button>
           </div>
         </div>
 
-        <h3 style="font-size:14px; margin:16px 0 8px; color:var(--primary);">Seçili Dairenin Açık Borçları</h3>
+        <h3 style="font-size:14px; margin:18px 0 8px; color:var(--primary);">
+          Seçili Dairenin Açık Borçları <span style="font-weight:400; color:var(--muted); font-size:12px;">(Tam ödenen kalemler için yanındaki tarih kutusunu doldurup "Ödendi" butonuna basın)</span>
+        </h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -353,26 +394,49 @@
                 <th class="num">Ana Borç</th>
                 <th class="num">Gecikme Zammı</th>
                 <th class="num">Toplam</th>
+                <th style="width:145px;">Ödeme Tarihi</th>
+                <th style="width:95px;">İşlem</th>
               </tr>
             </thead>
             <tbody id="tbl-acik-borclar"></tbody>
           </table>
         </div>
+
+        <h3 style="font-size:14px; margin:26px 0 8px; color:var(--danger);">
+          Seçili Dairenin Kayıtlı Tahsilatları (Hatalı Ödeme Geri Alma)
+        </h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ödeme Tarihi</th>
+                <th>Ödeme Yöntemi</th>
+                <th>Açıklama</th>
+                <th class="num">Tahsil Edilen Tutar</th>
+                <th style="width:130px;">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-daire-odemeler"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 5: GİDERLER & KASA ÖZETİ -->
     <section id="tab-kasa" class="tab-panel">
-      <div class="grid-4" style="margin-bottom:20px;">
+      <div class="grid-5" style="margin-bottom:20px;">
         <div class="stat-box">
-          <div class="label">TOPLAM TAHSİLAT (GELİR)</div>
+          <div class="label">DEVİR KASA (AÇILIŞ)</div>
+          <div class="value val-blue" id="kpi-devir">₺0,00</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">DÖNEM TAHSİLATI (GELİR)</div>
           <div class="value val-green" id="kpi-gelir">₺0,00</div>
         </div>
         <div class="stat-box">
           <div class="label">TOPLAM HARCAMA (GİDER)</div>
           <div class="value val-red" id="kpi-gider">₺0,00</div>
         </div>
-        <div class="stat-box">
+        <div class="stat-box" style="background:#eff6ff; border-color:#93c5fd;">
           <div class="label">NET KASA BAKİYESİ</div>
           <div class="value val-blue" id="kpi-net">₺0,00</div>
         </div>
@@ -446,7 +510,6 @@
       </div>
     </section>
 
-    <!-- TAB 6: İLAN PANOSU & KİŞİSEL EKSTRE -->
     <section id="tab-rapor" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -506,7 +569,6 @@
 <script>
 const SUPABASE_URL = "https://vzaghrbarpmyncotpzbs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_j-mp2jaioRDkiD3y1UiDOg_LLBCHZ4x";
-
 let accessToken = localStorage.getItem("sb_access_token") || "";
 let userEmail = localStorage.getItem("sb_user_email") || "";
 
@@ -517,6 +579,7 @@ let cacheDaireSakin = [];
 let cacheBorclar = [];
 let cacheOdemeler = [];
 let cacheGiderler = [];
+let devirKasaKaydi = null;
 
 const fmtTL = (n) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(Number(n) || 0);
 const bugunISO = () => new Date().toISOString().slice(0, 10);
@@ -526,10 +589,9 @@ function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.style.display = "block";
-  setTimeout(() => { el.style.display = "none"; }, 3500);
+  setTimeout(() => { el.style.display = "none"; }, 3800);
 }
 
-// REST API Helper
 async function sbFetch(path, options = {}) {
   const headers = {
     "apikey": SUPABASE_KEY,
@@ -550,7 +612,6 @@ async function sbFetch(path, options = {}) {
   return text ? JSON.parse(text) : null;
 }
 
-// Auth
 document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = document.getElementById("login-email").value.trim();
@@ -615,7 +676,7 @@ async function tumVerileriYukle() {
       sbFetch('/rest/v1/TB_SAKIN?select=*&AktifMi=eq.true'),
       sbFetch('/rest/v1/TB_DAIRE_SAKIN?select=*&AktifMi=eq.true'),
       sbFetch('/rest/v1/TB_BORC?select=*&AktifMi=eq.true&order=VadeTarihi.asc,BorcID.asc'),
-      sbFetch('/rest/v1/TB_ODEME?select=*&order=OdemeTarihi.desc'),
+      sbFetch('/rest/v1/TB_ODEME?select=*&order=OdemeTarihi.desc,OdemeID.desc'),
       sbFetch('/rest/v1/TB_GIDER?select=*&order=Tarih.desc')
     ]);
 
@@ -625,7 +686,10 @@ async function tumVerileriYukle() {
     cacheDaireSakin = daireSakin || [];
     cacheBorclar = borclar || [];
     cacheOdemeler = odemeler || [];
-    cacheGiderler = giderler || [];
+
+    const tumGiderler = giderler || [];
+    devirKasaKaydi = tumGiderler.find(g => g.GiderTipi === "DEVIR_KASA") || null;
+    cacheGiderler = tumGiderler.filter(g => g.GiderTipi !== "DEVIR_KASA");
 
     ekranlariCiz();
     toast("Veriler senkronize edildi.");
@@ -644,20 +708,34 @@ function daireSakinBul(daireId) {
 function gecikmeHesapla(borc) {
   const kalan = Number(borc.KalanTutar) || 0;
   if (kalan <= 0 || !borc.VadeTarihi) return 0;
-  const vade = new Date(borc.VadeTarihi + "T00:00:00");
-  const bugun = new Date(bugunISO() + "T00:00:00");
-  if (vade >= bugun) return 0;
-  const gunFarki = Math.floor((bugun - vade) / (1000 * 60 * 60 * 24));
-  const gecikenAy = Math.floor(gunFarki / 30) + 1;
+
+  const vadeParts = borc.VadeTarihi.split("-").map(Number);
+  const bugunParts = bugunISO().split("-").map(Number);
+
+  const vadeDate = new Date(vadeParts[0], vadeParts[1] - 1, vadeParts[2]);
+  const bugunDate = new Date(bugunParts[0], bugunParts[1] - 1, bugunParts[2]);
+
+  if (bugunDate <= vadeDate) return 0;
+
+  let gecikenAy = (bugunParts[0] - vadeParts[0]) * 12 + (bugunParts[1] - vadeParts[1]);
+  if (gecikenAy < 1) gecikenAy = 1;
+
   const oran = Number(cacheAyar.GecikmeZammiOrani) || 0;
   return Math.round(kalan * oran * gecikenAy * 100) / 100;
 }
-
 function ekranlariCiz() {
-  // 1. Ayarlar
+  const oncekiSeciliTahDaire = document.getElementById("tah-daire").value;
+  const oncekiSeciliEksDaire = document.getElementById("eks-daire").value;
+
   document.getElementById("cfg-zam").value = cacheAyar.GecikmeZammiOrani;
   document.getElementById("cfg-okuma").value = cacheAyar.OkumaHizmetBedeli;
   document.getElementById("cfg-ortak").value = cacheAyar.OrtakAlanPayOrani;
+
+  if (devirKasaKaydi) {
+    document.getElementById("devir-tarih").value = devirKasaKaydi.Tarih || "2026-06-30";
+    document.getElementById("devir-tutar").value = devirKasaKaydi.Tutar || 0;
+    document.getElementById("devir-aciklama").value = devirKasaKaydi.Aciklama || "Temmuz 2026 Öncesi Devir Kasa Bakiyesi";
+  }
 
   const selYon = document.getElementById("cfg-yonetici");
   const selTah = document.getElementById("tah-daire");
@@ -704,7 +782,9 @@ function ekranlariCiz() {
     tbodyDaire.appendChild(tr);
   });
 
-  // 3. Doğalgaz Tablosu
+  if (oncekiSeciliTahDaire) selTah.value = oncekiSeciliTahDaire;
+  if (oncekiSeciliEksDaire) selEks.value = oncekiSeciliEksDaire;
+
   const tbodyDg = document.getElementById("tbl-dogalgaz");
   tbodyDg.innerHTML = "";
   cacheDaireler.forEach(d => {
@@ -728,17 +808,17 @@ function ekranlariCiz() {
     tbodyDg.appendChild(tr);
   });
 
-  // 4. Açık Borçlar
   daireAcikBorclariGoster();
 
-  // 5. Kasa & Giderler
+  const devirTutar = devirKasaKaydi ? Number(devirKasaKaydi.Tutar || 0) : 0;
   const topGelir = cacheOdemeler.reduce((s, x) => s + Number(x.Tutar || 0), 0);
   const topGider = cacheGiderler.reduce((s, x) => s + Number(x.Tutar || 0), 0);
   const topAlacak = cacheBorclar.reduce((s, x) => s + Number(x.KalanTutar || 0), 0);
 
+  document.getElementById("kpi-devir").textContent = fmtTL(devirTutar);
   document.getElementById("kpi-gelir").textContent = fmtTL(topGelir);
   document.getElementById("kpi-gider").textContent = fmtTL(topGider);
-  document.getElementById("kpi-net").textContent = fmtTL(topGelir - topGider);
+  document.getElementById("kpi-net").textContent = fmtTL(devirTutar + topGelir - topGider);
   document.getElementById("kpi-alacak").textContent = fmtTL(topAlacak);
 
   const tbodyGid = document.getElementById("tbl-giderler");
@@ -753,12 +833,38 @@ function ekranlariCiz() {
     </tr>
   `).join("");
 
-  // 6. İlan Panosu & Ekstre
   ilanPanosuCiz();
   kisiselEkstreGoster();
 }
 
-// Actions
+async function devirKasaKaydet() {
+  const tarih = document.getElementById("devir-tarih").value || "2026-06-30";
+  const tutar = Number(document.getElementById("devir-tutar").value) || 0;
+  const aciklama = document.getElementById("devir-aciklama").value.trim() || "Temmuz 2026 Öncesi Devir Kasa Bakiyesi";
+
+  try {
+    if (devirKasaKaydi && devirKasaKaydi.GiderID) {
+      await sbFetch(`/rest/v1/TB_GIDER?GiderID=eq.${devirKasaKaydi.GiderID}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ Tarih: tarih, Donem: tarih.slice(0, 7), Tutar: tutar, Aciklama: aciklama })
+      });
+    } else {
+      await sbFetch('/rest/v1/TB_GIDER', {
+        method: 'POST',
+        body: JSON.stringify({
+          Tarih: tarih,
+          Donem: tarih.slice(0, 7),
+          GiderTipi: "DEVIR_KASA",
+          Firma: "Devir Bakiye",
+          Tutar: tutar,
+          Aciklama: aciklama
+        })
+      });
+    }
+    toast("Devir kasa bakiyesi kaydedildi ve kasaya eklendi.");
+    await tumVerileriYukle();
+  } catch (err) { toast("Hata: " + err.message); }
+}
 async function yirmiYediDaireOlustur() {
   if (cacheDaireler.length > 0) return;
   try {
@@ -886,8 +992,119 @@ async function topluTahakkukOlustur() {
     await tumVerileriYukle();
   } catch (err) { toast("Hata: " + err.message); }
 }
-
 let hesaplananDogalgaz = [];
+
+function excelNumParse(val) {
+  if (typeof val === "number") return val;
+  if (!val) return 0;
+  let str = String(val).replace(/TL|₺|m2|m²|kWh|\s/gi, "").trim();
+  if (str.includes(",") && str.includes(".")) {
+    str = str.replace(/\./g, "").replace(",", ".");
+  } else if (str.includes(",")) {
+    str = str.replace(",", ".");
+  }
+  const n = parseFloat(str);
+  return isNaN(n) ? 0 : n;
+}
+
+function excelDogalgazYukle() {
+  const fileInput = document.getElementById("dg-excel-file");
+  const file = fileInput.files[0];
+  if (!file) {
+    toast("Lütfen önce bir Excel dosyası (.xlsx veya .xls) seçin.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+
+      hesaplananDogalgaz = [];
+      let eslesenSayisi = 0;
+      let genelToplamFatura = 0;
+
+      const excelMap = {};
+      rows.forEach(row => {
+        if (!row || row.length < 6) return;
+        const colB = String(row[1] || "").trim().toUpperCase();
+        const colA = String(row[0] || "").trim().toUpperCase();
+
+        let daireNo = null;
+        const mB = colB.match(/DA[İI]RE\s*(\d+)/);
+        if (mB) daireNo = mB[1];
+        else if (/^\d+$/.test(colB)) daireNo = colB;
+        else if (/^D0*(\d+)$/.test(colA)) daireNo = colA.replace(/^D0*/, "");
+
+        if (daireNo) {
+          const m2 = excelNumParse(row[2]);
+          const ilk = excelNumParse(row[3]);
+          const son = excelNumParse(row[4]);
+          const kwh = excelNumParse(row[5]);
+          const ortakPay = excelNumParse(row[6]);
+          const kullanimPay = excelNumParse(row[7]);
+          const okumaBedeli = excelNumParse(row[8]);
+          const toplam = excelNumParse(row[9]);
+
+          excelMap[String(Number(daireNo))] = { m2, ilk, son, kwh, ortakPay, kullanimPay, okumaBedeli, toplam };
+        }
+      });
+
+      let toplamKwh = 0;
+      let toplamOrtak = 0;
+      let toplamKullanim = 0;
+
+      for (const tr of document.querySelectorAll("#tbl-dogalgaz tr")) {
+        const daireId = Number(tr.dataset.daireId);
+        const daireNo = String(Number(tr.dataset.daireNo));
+        const item = excelMap[daireNo];
+
+        if (item) {
+          eslesenSayisi++;
+          tr.querySelector(".dg-ilk").value = item.ilk;
+          tr.querySelector(".dg-son").value = item.son;
+          tr.querySelector(".dg-kwh").textContent = item.kwh;
+          tr.querySelector(".dg-ortak").textContent = fmtTL(item.ortakPay);
+          tr.querySelector(".dg-kullanim").textContent = fmtTL(item.kullanimPay);
+          tr.querySelector(".dg-okuma").textContent = fmtTL(item.okumaBedeli);
+          tr.querySelector(".dg-toplam").textContent = fmtTL(item.toplam);
+
+          toplamKwh += item.kwh;
+          toplamOrtak += item.ortakPay;
+          toplamKullanim += item.kullanimPay;
+          genelToplamFatura += item.toplam;
+
+          hesaplananDogalgaz.push({
+            daireId,
+            daireNo,
+            m2: item.m2,
+            ilk: item.ilk,
+            son: item.son,
+            kwh: item.kwh,
+            toplam: Math.round(item.toplam * 100) / 100
+          });
+        }
+      }
+
+      if (eslesenSayisi === 0) {
+        toast("Excel dosyasında daire satırları bulunamadı! Formatı kontrol edin.");
+        return;
+      }
+
+      document.getElementById("dg-fatura").value = genelToplamFatura.toFixed(2);
+      document.getElementById("dg-ozet").textContent =
+        `✅ Excel'den ${eslesenSayisi} daire aktarıldı | Ortak Havuz: ${fmtTL(toplamOrtak)} | Kullanım Havuzu: ${fmtTL(toplamKullanim)} | Toplam Tüketim: ${toplamKwh} kWh | Genel Toplam: ${fmtTL(genelToplamFatura)}`;
+      toast(`${eslesenSayisi} dairenin doğalgaz verisi Excel'den yüklendi. Şimdi '2. Borçlandır' diyebilirsiniz.`);
+    } catch (err) {
+      toast("Excel okuma hatası: " + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
 function dogalgazHesapla() {
   const fatura = Number(document.getElementById("dg-fatura").value) || 0;
   if (fatura <= 0) { toast("Lütfen gelen fatura tutarını girin."); return; }
@@ -927,6 +1144,7 @@ function dogalgazHesapla() {
     s.tr.querySelector(".dg-kwh").textContent = s.kwh;
     s.tr.querySelector(".dg-ortak").textContent = fmtTL(ortakPay);
     s.tr.querySelector(".dg-kullanim").textContent = fmtTL(kullanimPay);
+    s.tr.querySelector(".dg-okuma").textContent = fmtTL(okumaBedeli);
     s.tr.querySelector(".dg-toplam").textContent = fmtTL(toplam);
 
     hesaplananDogalgaz.push({ ...s, toplam });
@@ -934,21 +1152,21 @@ function dogalgazHesapla() {
 
   document.getElementById("dg-ozet").textContent =
     `Ortak Havuz (%${Math.round(ortakOran*100)}): ${fmtTL(ortakHavuz)} | Kullanım Havuzu (%${Math.round(kullanimOran*100)}): ${fmtTL(kullanimHavuz)} | Toplam Tüketim: ${toplamKwh} kWh`;
-  toast("Doğalgaz payları hesaplandı.");
+  toast("Doğalgaz payları manuel olarak hesaplandı.");
 }
 
 async function dogalgazBorclandir() {
   const donem = document.getElementById("dg-donem").value.trim();
   const vade = document.getElementById("dg-vade").value;
   if (!donem || !vade || hesaplananDogalgaz.length === 0) {
-    toast("Önce dönem/vade girip '1. Payları Hesapla' butonuna basın.");
+    toast("Önce Excel yükleyin veya '1. Manuel Hesapla' butonuna basın.");
     return;
   }
   if (cacheBorclar.some(b => b.Donem === donem && b.BorcTipID === 2)) {
     toast(donem + " dönemi için Doğalgaz borçlandırması zaten yapılmış!");
     return;
   }
-  if (!confirm(`${donem} dönemi doğalgaz tutarları 27 daireye borç kaydedilsin mi?`)) return;
+  if (!confirm(`${donem} dönemi doğalgaz tutarları ${hesaplananDogalgaz.length} daireye borç kaydedilsin mi?`)) return;
 
   try {
     const rows = hesaplananDogalgaz.map(x => ({
@@ -966,34 +1184,143 @@ async function dogalgazBorclandir() {
     await tumVerileriYukle();
   } catch (err) { toast("Hata: " + err.message); }
 }
-
 const tipAdi = (id) => id === 1 ? "Aidat" : (id === 2 ? "Doğalgaz" : "Ek Ödeme");
 
 function daireAcikBorclariGoster() {
   const daireId = Number(document.getElementById("tah-daire").value);
   const acik = cacheBorclar.filter(b => b.DaireID === daireId && Number(b.KalanTutar) > 0);
   const tbody = document.getElementById("tbl-acik-borclar");
+
   if (acik.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">Bu dairenin açık borcu bulunmuyor.</td></tr>';
-    return;
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted);">Bu dairenin açık borcu bulunmuyor.</td></tr>';
+  } else {
+    tbody.innerHTML = acik.map(b => {
+      const zam = gecikmeHesapla(b);
+      const top = Number(b.KalanTutar) + zam;
+      return `
+        <tr>
+          <td>${b.Donem}</td>
+          <td>${tipAdi(b.BorcTipID)}</td>
+          <td>${b.VadeTarihi}</td>
+          <td>${b.Aciklama || '-'}</td>
+          <td class="num">${fmtTL(b.KalanTutar)}</td>
+          <td class="num val-red">${fmtTL(zam)}</td>
+          <td class="num" style="font-weight:700;">${fmtTL(top)}</td>
+          <td>
+            <input type="date" id="odeme-tarih-${b.BorcID}" style="padding:4px 6px; font-size:12px;">
+          </td>
+          <td>
+            <button type="button" class="btn btn-success btn-sm" onclick="tekBorcOdendi(${b.BorcID})">✓ Ödendi</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
   }
-  tbody.innerHTML = acik.map(b => {
-    const zam = gecikmeHesapla(b);
-    const top = Number(b.KalanTutar) + zam;
-    return `
+
+  const daireOdemeleri = cacheOdemeler.filter(o => o.DaireID === daireId);
+  const tbodyOdeme = document.getElementById("tbl-daire-odemeler");
+  if (daireOdemeleri.length === 0) {
+    tbodyOdeme.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Bu daireye ait tahsilat kaydı bulunmuyor.</td></tr>';
+  } else {
+    tbodyOdeme.innerHTML = daireOdemeleri.map(o => `
       <tr>
-        <td>${b.Donem}</td>
-        <td>${tipAdi(b.BorcTipID)}</td>
-        <td>${b.VadeTarihi}</td>
-        <td>${b.Aciklama || '-'}</td>
-        <td class="num">${fmtTL(b.KalanTutar)}</td>
-        <td class="num val-red">${fmtTL(zam)}</td>
-        <td class="num" style="font-weight:700;">${fmtTL(top)}</td>
+        <td>${o.OdemeTarihi || '-'}</td>
+        <td>${o.OdemeTuru || '-'}</td>
+        <td>${o.Aciklama || '-'}</td>
+        <td class="num val-green" style="font-weight:600;">${fmtTL(o.Tutar)}</td>
+        <td>
+          <button type="button" class="btn btn-danger btn-sm" onclick="tahsilatGeriAl(${o.OdemeID})">↺ Geri Al</button>
+        </td>
       </tr>
-    `;
-  }).join("");
+    `).join("");
+  }
 }
 
+async function tekBorcOdendi(borcId) {
+  const borc = cacheBorclar.find(b => b.BorcID === borcId);
+  if (!borc) return;
+
+  const tarihInp = document.getElementById(`odeme-tarih-${borcId}`);
+  const odemeTarihi = tarihInp ? tarihInp.value : "";
+
+  if (!odemeTarihi) {
+    toast("Lütfen ödeme yapmadan önce ilgili satırdaki Ödeme Tarihini seçin!");
+    if (tarihInp) tarihInp.focus();
+    return;
+  }
+
+  const tutar = Number(borc.KalanTutar);
+  const tur = document.getElementById("tah-tur").value || "Banka / Havale";
+  const aciklama = `${borc.Donem} ${tipAdi(borc.BorcTipID)} Tahsilatı`;
+
+  try {
+    const odemeRes = await sbFetch('/rest/v1/TB_ODEME', {
+      method: 'POST',
+      headers: { "Prefer": "return=representation" },
+      body: JSON.stringify({
+        DaireID: borc.DaireID,
+        OdemeTarihi: odemeTarihi,
+        Tutar: tutar,
+        OdemeTuru: tur,
+        Aciklama: aciklama,
+        KalanAvans: 0
+      })
+    });
+    const odemeId = odemeRes[0].OdemeID;
+
+    await sbFetch('/rest/v1/TB_ODEME_DETAY', {
+      method: 'POST',
+      body: JSON.stringify({ OdemeID: odemeId, BorcID: borc.BorcID, Tutar: tutar })
+    });
+
+    await sbFetch(`/rest/v1/TB_BORC?BorcID=eq.${borc.BorcID}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ KalanTutar: 0, KapanisTarihi: odemeTarihi })
+    });
+
+    toast(`${borc.Donem} ${tipAdi(borc.BorcTipID)} (${fmtTL(tutar)}) ödendi olarak işlendi.`);
+    await tumVerileriYukle();
+  } catch (err) {
+    toast("Hata: " + err.message);
+  }
+}
+
+async function tahsilatGeriAl(odemeId) {
+  const odeme = cacheOdemeler.find(o => o.OdemeID === odemeId);
+  if (!odeme) return;
+
+  if (!confirm(`${odeme.OdemeTarihi} tarihli ${fmtTL(odeme.Tutar)} tutarındaki ödemeyi geri almak istediğinize emin misiniz? İlgili borç bakiyeleri yeniden açılacaktır.`)) {
+    return;
+  }
+
+  try {
+    const detaylar = await sbFetch(`/rest/v1/TB_ODEME_DETAY?OdemeID=eq.${odemeId}&select=*`);
+
+    if (detaylar && detaylar.length > 0) {
+      for (const det of detaylar) {
+        const ilgiliBorc = cacheBorclar.find(b => b.BorcID === det.BorcID);
+        if (ilgiliBorc) {
+          const iadeTutar = Number(det.Tutar) || 0;
+          const maxTutar = Number(ilgiliBorc.Tutar) || 0;
+          const yeniKalan = Math.min(maxTutar, Math.round((Number(ilgiliBorc.KalanTutar) + iadeTutar) * 100) / 100);
+
+          await sbFetch(`/rest/v1/TB_BORC?BorcID=eq.${det.BorcID}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ KalanTutar: yeniKalan, KapanisTarihi: null })
+          });
+        }
+      }
+      await sbFetch(`/rest/v1/TB_ODEME_DETAY?OdemeID=eq.${odemeId}`, { method: 'DELETE' });
+    }
+
+    await sbFetch(`/rest/v1/TB_ODEME?OdemeID=eq.${odemeId}`, { method: 'DELETE' });
+
+    toast("Hatalı ödeme başarıyla geri alındı ve borç bakiyesi güncellendi.");
+    await tumVerileriYukle();
+  } catch (err) {
+    toast("Geri alma hatası: " + err.message);
+  }
+}
 async function tahsilatKaydet() {
   const daireId = Number(document.getElementById("tah-daire").value);
   const tarih = document.getElementById("tah-tarih").value;
@@ -1146,7 +1473,6 @@ function kisiselEkstreGoster() {
   }).join("");
 }
 
-// Init
 if (accessToken) {
   uygulamayiBaslat();
 }

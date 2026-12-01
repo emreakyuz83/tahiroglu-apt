@@ -943,7 +943,7 @@
     return { sakin, ds };
   }
 
-  function gecikmeHesaplaTarihli(borc, refTarihStr) {
+    function gecikmeHesaplaTarihli(borc, refTarihStr) {
     const kalan = Number(borc.KalanTutar) || 0;
     if (kalan <= 0 || !borc.VadeTarihi) return 0;
 
@@ -951,18 +951,19 @@
     const vadeParts = borc.VadeTarihi.split("-").map(Number);
     const refParts = refStr.split("-").map(Number);
 
-    const vadeDate = new Date(vadeParts[0], vadeParts[1] - 1, vadeParts[2]);
-    const refDate = new Date(refParts[0], refParts[1] - 1, refParts[2]);
+    const vadeDate = new Date(vadeParts.at(0), vadeParts.at(1) - 1, vadeParts.at(2));
+    const refDate = new Date(refParts.at(0), refParts.at(1) - 1, refParts.at(2));
 
     if (refDate <= vadeDate) return 0;
 
-    let gecikenAy = (refParts[0] - vadeParts[0]) * 12 + (refParts[1] - vadeParts[1]);
+    let gecikenAy = (refParts.at(0) - vadeParts.at(0)) * 12 + (refParts.at(1) - vadeParts.at(1));
     if (gecikenAy < 1) gecikenAy = 1;
 
     const oran = Number(cacheAyar.GecikmeZammiOrani) || 0;
     const katSayiToplami = (gecikenAy * (gecikenAy + 1)) / 2;
     return Math.round(kalan * oran * katSayiToplami * 100) / 100;
   }
+
 
   function gecikmeHesapla(borc) {
     return gecikmeHesaplaTarihli(borc, bugunISO());

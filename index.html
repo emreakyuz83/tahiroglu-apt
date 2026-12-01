@@ -922,9 +922,9 @@ function yetkiBelirleVeUygula() {
     badgeEl.textContent = daire ? `Daire ${daire.DaireNo} Sakini` : "Daire Sakini";
   }
 
-  document.querySelectorAll(".admin-only").forEach(el => {
-    el.style.display = isAdminUser ? "" : "none";
-  });
+  if (!isAdminUser) {
+    document.querySelectorAll(".admin-only").forEach(el => el.remove());
+  }
 
   if (!isAdminUser) {
     const aktifTab = document.querySelector(".tab-panel.active");

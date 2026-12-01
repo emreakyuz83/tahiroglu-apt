@@ -191,6 +191,21 @@
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Giriş Yap</button>
       <div id="login-err" style="color:#b91c1c; font-size:12px; margin-top:10px; text-align:center;"></div>
+    <div style="text-align:center; margin-top:12px;">
+        <button type="button" id="btn-forgot-pass" style="background:none; border:none; color:var(--primary-light); font-size:12px; font-weight:600; cursor:pointer; text-decoration:underline;">
+          Şifremi Unuttum / İlk Şifremi Değiştir
+        </button>
+      </div>
+    </form>
+
+    <!-- YENİ ŞİFRE BELİRLEME FORMU (Maildeki linke tıklanınca açılır) -->
+    <form id="reset-pass-form" style="display:none; margin-top:14px; border-top:1px solid var(--border); padding-top:14px;">
+      <div class="form-group">
+        <label>Yeni Şifreniz (En az 6 karakter)</label>
+        <input type="password" id="new-pass-inp" minlength="6" required placeholder="Yeni şifrenizi girin">
+      </div>
+      <button type="submit" class="btn btn-success" style="width:100%;">Yeni Şifreyi Kaydet</button>
+      <div id="reset-msg" style="font-size:12px; margin-top:8px; text-align:center;"></div>
     </form>
   </div>
 </div>
@@ -2142,6 +2157,75 @@
 
     const delGidBtn = e.target.closest(".btn-del-gider");
     if (delGidBtn) giderGeriAl(Number(delGidBtn.dataset.id));
+  });
+  // ŞİFRE SIFIRLAMA MAİLİ GÖNDERME
+  document.getElementById("btn-forgot-pass").addEventListener("click", async () => {
+    const email = document.getElementById("login-email").value.trim();
+    const errEl = document.getElementById("login-err");
+    if (!email) {
+      errEl.style.color = "#b91c1c";
+      errEl.textContent = "Lütfen önce yukarıdaki kutuya kayıtlı e-posta adresinizi yazın.";
+      document.getElementById("login-email").focus();
+      return;
+    }
+    errEl.style.color = "#1e3a8a";
+    errEl.textContent = "Şifre sıfırlama bağlantısı gönderiliyor...";
+    try {
+      const res = await fetch(SUPABASE_URL + "/auth/v1/recover", {
+        method: "POST",
+        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email, redirect_to: "https://github.io" })
+      });
+      if (!res.ok) throw new Error("E-posta gönderilemedi. Adresin sistemde kayıtlı olduğundan emin olun.");
+      errEl.style.color = "#15803d";
+      errEl.textContent = "✅ Şifre sıfırlama bağlantısı e-posta adresinize gönderildi! Gelen kutunuzu (ve gereksiz/spam klasörünü) kontrol edin.";
+    } catch (err) {
+      errEl.style.color = "#b91c1c";
+      errEl.textContent = err.message;
+    }
+  });
+
+  // MAİLDEKİ LİNKE TIKLANIP SİTEYE DÖNÜLDÜĞÜNDE YENİ ŞİFREYİ KAYDETME
+  (function kontrolSifreKurtarmaToken() {
+    const hash = window.location.hash || "";
+    if (hash.includes("type=recovery") && hash.includes("access_token=")) {
+      const params = new URLSearchParams(hash.replace(/^#/, ""));
+      const recToken = params.get("access_token");
+      if (recToken) {
+        document.getElementById("login-form").style.display = "none";
+        document.getElementById("reset-pass-form").style.display = "block";
+        document.getElementById("reset-pass-form").dataset.token = recToken;
+      }
+    }
+  })();
+
+  document.getElementById("reset-pass-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const recToken = form.dataset.token;
+    const newPassword = document.getElementById("new-pass-inp").value;
+    const msgEl = document.getElementById("reset-msg");
+    msgEl.style.color = "#1e3a8a";
+    msgEl.textContent = "Şifreniz güncelleniyor...";
+    try {
+      const res = await fetch(SUPABASE_URL + "/auth/v1/user", {
+        method: "PUT",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + recToken,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ password: newPassword })
+      });
+      if (!res.ok) throw new Error("Şifre güncellenemedi, bağlantı süresi dolmuş olabilir.");
+      msgEl.style.color = "#15803d";
+      msgEl.textContent = "✅ Şifreniz başarıyla değiştirildi! Giriş ekranına yönlendiriliyorsunuz...";
+      window.history.replaceState(null, "", window.location.pathname);
+      setTimeout(() => location.reload(), 1800);
+    } catch (err) {
+      msgEl.style.color = "#b91c1c";
+      msgEl.textContent = err.message;
+    }
   });
 
   if (accessToken) {

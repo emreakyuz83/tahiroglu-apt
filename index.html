@@ -1996,11 +1996,11 @@ function ilanPanosuCiz() {
   tbody.innerHTML = cacheDaireler.map(d => {
     const { sakin } = daireSakinBul(d.DaireID);
     const borclar = cacheBorclar.filter(b => b.DaireID === d.DaireID && Number(b.KalanTutar) > 0);
-    const aidat = borclar.filter(b => b.BorcTipID === 1).reduce((s, x) => s + Number(x.KalanTutar), 0);
-    const ek = borclar.filter(b => b.BorcTipID === 3).reduce((s, x) => s + Number(x.KalanTutar), 0);
-    const dg = borclar.filter(b => b.BorcTipID === 2).reduce((s, x) => s + Number(x.KalanTutar), 0);
-    const zam = borclar.reduce((s, x) => s + gecikmeHesapla(x), 0);
-    const top = aidat + ek + dg + zam;
+        const aidat = borclar.filter(b => b.BorcTipID === 1).reduce((s, x) => s + (Number(x.KalanTutar) || 0), 0);
+    const ek = borclar.filter(b => b.BorcTipID === 3).reduce((s, x) => s + (Number(x.KalanTutar) || 0), 0);
+    const dg = borclar.filter(b => b.BorcTipID === 2).reduce((s, x) => s + (Number(x.KalanTutar) || 0), 0);
+    const zam = borclar.reduce((s, x) => s + (Number(gecikmeHesapla(x)) || 0), 0);
+    const top = Math.round((aidat + ek + dg + zam) * 100) / 100;
 
     sumAidat += aidat; sumEk += ek; sumDg += dg; sumZam += zam; sumTop += top;
 

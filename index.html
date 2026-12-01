@@ -1990,13 +1990,23 @@ async function giderGeriAl(giderId) {
   }
 }
 
+function isimMaskele(adSoyad) {
+  if (!adSoyad || adSoyad === '-') return '-';
+  if (isAdminUser) return adSoyad;
+  return adSoyad
+    .trim()
+    .split(/\s+/)
+    .map(parca => parca.charAt(0).toLocaleUpperCase('tr-TR') + '***')
+    .join(' ');
+}
+
 function ilanPanosuCiz() {
   let sumAidat = 0, sumEk = 0, sumDg = 0, sumZam = 0, sumTop = 0;
   const tbody = document.getElementById("tbl-ilan");
   tbody.innerHTML = cacheDaireler.map(d => {
     const { sakin } = daireSakinBul(d.DaireID);
     const borclar = cacheBorclar.filter(b => b.DaireID === d.DaireID && Number(b.KalanTutar) > 0);
-        const aidat = borclar.filter(b => b.BorcTipID === 1).reduce((s, x) => s + (Number(x.KalanTutar) || 0), 0);
+    const aidat = borclar.filter(b => b.BorcTipID === 1).reduce((s, x) => s + (Number(x.KalanTutar) || 0), 0);
     const ek = borclar.filter(b => b.BorcTipID === 3).reduce((s, x) => s + (Number(x.KalanTutar) || 0), 0);
     const dg = borclar.filter(b => b.BorcTipID === 2).reduce((s, x) => s + (Number(x.KalanTutar) || 0), 0);
     const zam = borclar.reduce((s, x) => s + (Number(gecikmeHesapla(x)) || 0), 0);
@@ -2008,10 +2018,12 @@ function ilanPanosuCiz() {
     if (d.YoneticiMi) durumBadge = '<span class="badge badge-mgr">Yönetici</span>';
     else if (d.YoneticiYardimcisiMi && top === 0) durumBadge = '<span class="badge badge-asst">Yönetici Yrd.</span>';
 
+    const gorunenIsim = sakin ? isimMaskele(sakin.AdSoyad) : '-';
+
     return `
       <tr>
         <td><strong>Daire ${d.DaireNo}</strong></td>
-        <td>${sakin ? sakin.AdSoyad : '-'}</td>
+        <td>${gorunenIsim}</td>
         <td>${durumBadge}</td>
         <td class="num">${fmtTL(aidat)}</td>
         <td class="num">${fmtTL(ek)}</td>
